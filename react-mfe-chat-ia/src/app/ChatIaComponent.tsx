@@ -1,32 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { AutomaticSpeechRecognitionPipeline, ProgressInfo } from '@huggingface/transformers';
-
-type SttEngine = 'webspeech' | 'whisper';
-
-interface WhisperModel {
-  id: string;
-  name: string;
-  description: string;
-  size: string;
-  recommended: 'mobile' | 'desktop';
-}
-
-const WHISPER_MODELS: WhisperModel[] = [
-  {
-    id: 'onnx-community/whisper-base',
-    name: 'Whisper Base',
-    description: 'Ligero y rápido, ideal para smartphones y equipos con poca RAM.',
-    size: '~74 MB',
-    recommended: 'mobile',
-  },
-  {
-    id: 'onnx-community/whisper-large-v3-turbo',
-    name: 'Whisper Large v3 Turbo',
-    description: 'Alta precisión con velocidad optimizada, ideal para computadoras.',
-    size: '~809 MB',
-    recommended: 'desktop',
-  },
-];
+import { SpeechToText } from './SpeechToText';
 
 interface Message {
   id: string;
@@ -71,11 +44,6 @@ const SUGGESTIONS = [
   '¿Qué ventajas tiene el modelo DeepSeek R1 frente a otros?',
 ];
 
-// Detectar si el navegador soporta Web Speech API
-const hasWebSpeechAPI = (): boolean =>
-  typeof window !== 'undefined' &&
-  ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
-
 export const ChatIaComponent: React.FC = () => {
   // ─── Modelo cloud ─────────────────────────────────────────────────────────────
   const [cloudModel, setCloudModel] = useState<string>(CLOUD_MODELS[0].id);
@@ -103,236 +71,18 @@ export const ChatIaComponent: React.FC = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // ─── STT (Speech-to-Text) ────────────────────────────────────────────────────
-  // Firefox no tiene Web Speech API → Whisper por defecto y descarga automática
-  const [sttEngine, setSttEngine] = useState<SttEngine>(() =>
-    hasWebSpeechAPI() ? 'webspeech' : 'whisper'
-  );
-  const [isListening, setIsListening] = useState<boolean>(false);
-  const [whisperLoading, setWhisperLoading] = useState<boolean>(false);
-  const [whisperProgress, setWhisperProgress] = useState<number>(0);
-  const [whisperStatusText, setWhisperStatusText] = useState<string>('');
-  const [whisperModel, setWhisperModel] = useState<string>(WHISPER_MODELS[0].id);
-  const [whisperReady, setWhisperReady] = useState<boolean>(false);
-  const [whisperError, setWhisperError] = useState<string | null>(null);
-
-  // Tipos mínimos para Web Speech API (no siempre presentes en lib.dom)
-  interface SpeechRecognitionStatic {
-    new (): SpeechRecognition;
-  }
-
-  interface SpeechRecognition {
-    lang: string;
-    continuous: boolean;
-    interimResults: boolean;
-    onresult: ((event: SpeechRecognitionEvent) => void) | null;
-    onerror: ((event: SpeechRecognitionError) => void) | null;
-    onend: (() => void) | null;
-    start(): void;
-    stop(): void;
-  }
-
-  interface SpeechRecognitionEvent {
-    resultIndex: number;
-    results: SpeechRecognitionResultList;
-  }
-
-  interface SpeechRecognitionResultList {
-    length: number;
-    item(index: number): SpeechRecognitionResult;
-    [index: number]: SpeechRecognitionResult;
-  }
-
-  interface SpeechRecognitionResult {
-    length: number;
-    item(index: number): SpeechRecognitionAlternative;
-    [index: number]: SpeechRecognitionAlternative;
-    isFinal: boolean;
-  }
-
-  interface SpeechRecognitionAlternative {
-    transcript: string;
-    confidence: number;
-  }
-
-  interface SpeechRecognitionError {
-    error: string;
-    message?: string;
-  }
-
-  const whisperPipelineRef = useRef<AutomaticSpeechRecognitionPipeline | null>(null);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-
-  // ─── Carga Whisper via @huggingface/transformers ─────────────────────────────
-  const handleLoadWhisper = async () => {
-    setWhisperLoading(true);
-    setWhisperProgress(0);
-    setWhisperStatusText('Iniciando descarga de Whisper...');
-    setWhisperError(null);
-    const selectedWhisper = WHISPER_MODELS.find((m) => m.id === whisperModel);
-    if (!selectedWhisper) {
-      setWhisperError('Modelo Whisper no encontrado.');
-      setWhisperLoading(false);
-      return;
-    }
-    try {
-      const { pipeline, env } = await import('@huggingface/transformers');
-      env.allowLocalModels = false;
-
-      const pipe = await pipeline(
-        'automatic-speech-recognition',
-        selectedWhisper.id as string,
-        {
-          progress_callback: (p: ProgressInfo) => {
-            if (typeof p.progress === 'number') {
-              setWhisperProgress(Math.round(p.progress));
-              setWhisperStatusText(
-                p.file ? `Descargando ${p.file}...` : `Cargando ${selectedWhisper.name}...`
-              );
-            }
-          },
-        }
-      );
-      whisperPipelineRef.current = pipe;
-      setWhisperReady(true);
-      setWhisperLoading(false);
-      setWhisperStatusText(`${selectedWhisper.name} listo`);
-    } catch (err) {
-      console.error('Error cargando Whisper:', err);
-      const message = err instanceof Error ? err.message : 'Error al descargar Whisper. Comprueba la conexión.';
-      setWhisperError(message);
-      setWhisperLoading(false);
-    }
-  };
-
-  const loadWhisperRef = useRef(handleLoadWhisper);
-  loadWhisperRef.current = handleLoadWhisper;
-
-  // Auto-cargar Whisper en Firefox (no tiene Web Speech API)
-  useEffect(() => {
-    if (!hasWebSpeechAPI() && !whisperReady && !whisperLoading) {
-      loadWhisperRef.current();
-    }
-  }, [whisperReady, whisperLoading]);
-
-  // Si el usuario cambia de modelo Whisper, resetear el pipeline cargado
-  useEffect(() => {
-    if (whisperPipelineRef.current) {
-      void whisperPipelineRef.current.dispose();
-      whisperPipelineRef.current = null;
-    }
-    setWhisperReady(false);
-    setWhisperProgress(0);
-    setWhisperError(null);
-  }, [whisperModel]);
-
   // ─── API Key ──────────────────────────────────────────────────────────────────
   const handleSaveApiKey = (key: string) => {
     setCloudApiKey(key);
     localStorage.setItem('chat_ia_cloud_api_key', key);
   };
 
-  // ─── Control del micrófono (unificado Web Speech API + Whisper) ──────────────
-  const handleMicToggle = async () => {
-    // Detener si ya está escuchando
-    if (isListening) {
-      if (sttEngine === 'webspeech' && recognitionRef.current) {
-        recognitionRef.current.stop();
-      } else if (sttEngine === 'whisper' && mediaRecorderRef.current) {
-        mediaRecorderRef.current.stop();
-      }
-      setIsListening(false);
-      return;
-    }
-
-    if (sttEngine === 'webspeech') {
-      const SpeechRecognitionCtor =
-        typeof window !== 'undefined' &&
-        ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
-          ? ((window as unknown as {
-              SpeechRecognition?: SpeechRecognitionStatic;
-              webkitSpeechRecognition?: SpeechRecognitionStatic;
-            }).SpeechRecognition ??
-              (window as unknown as {
-                webkitSpeechRecognition?: SpeechRecognitionStatic;
-              }).webkitSpeechRecognition)
-          : undefined;
-      if (!SpeechRecognitionCtor) {
-        setWhisperError('Web Speech API no está disponible en este navegador.');
-        setIsListening(false);
-        return;
-      }
-      const recognition = new SpeechRecognitionCtor();
-      recognition.lang = 'es-ES';
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onresult = (event: SpeechRecognitionEvent) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        setInput(transcript);
-      };
-      recognition.onerror = (e: SpeechRecognitionError) => {
-        console.error('Web Speech error:', e.error);
-        setIsListening(false);
-      };
-      recognition.onend = () => setIsListening(false);
-
-      recognitionRef.current = recognition;
-      recognition.start();
-      setIsListening(true);
+  // ─── Recepción de texto dictado desde el componente hijo SpeechToText ─────────
+  const handleTranscript = (text: string, mode: 'replace' | 'append') => {
+    if (mode === 'append') {
+      setInput((prev) => (prev ? `${prev} ${text}` : text));
     } else {
-      // Whisper: primero asegurarse de que esté cargado
-      if (!whisperReady) {
-        await handleLoadWhisper();
-        // El usuario deberá pulsar el micrófono de nuevo una vez cargado
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunksRef.current = [];
-
-        const recorder = new MediaRecorder(stream);
-        recorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunksRef.current.push(e.data);
-        };
-        recorder.onstop = async () => {
-          const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-          const audioUrl = URL.createObjectURL(blob);
-          try {
-            const pipelineFn = whisperPipelineRef.current;
-            if (!pipelineFn) {
-              throw new Error('Pipeline de Whisper no está inicializado.');
-            }
-            const result = await pipelineFn(audioUrl, {
-              language: 'spanish',
-              task: 'transcribe',
-            });
-            setInput((prev) =>
-              (prev ? prev + ' ' : '') + (result?.text || '').trim()
-            );
-          } catch (err) {
-            console.error('Error en transcripción Whisper:', err);
-          } finally {
-            URL.revokeObjectURL(audioUrl);
-            stream.getTracks().forEach((t) => t.stop());
-          }
-        };
-
-        mediaRecorderRef.current = recorder;
-        recorder.start();
-        setIsListening(true);
-      } catch (err) {
-        console.error('Error accediendo al micrófono:', err);
-        setWhisperError(
-          'No se pudo acceder al micrófono. Comprueba los permisos del navegador.'
-        );
-      }
+      setInput(text);
     }
   };
 
@@ -360,10 +110,11 @@ export const ChatIaComponent: React.FC = () => {
 
     // Mock temporal — aquí irá la llamada streaming a la API cloud
     setTimeout(() => {
-      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${currentModelObj?.name}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${cloudApiKey
-        ? 'usando tu API Key guardada'
-        : '(recuerda configurar tu API Key gratuita en los ajustes)'
-        }.`;
+      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${currentModelObj?.name}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${
+        cloudApiKey
+          ? 'usando tu API Key guardada'
+          : '(recuerda configurar tu API Key gratuita en los ajustes)'
+      }.`;
 
       setMessages((prev) => [
         ...prev,
@@ -423,10 +174,11 @@ export const ChatIaComponent: React.FC = () => {
 
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${cloudApiKey
-                ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                }`}
+              className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
+                cloudApiKey
+                  ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                  : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+              }`}
               title="Configurar API Key"
             >
               <span>⚙️</span>
@@ -434,24 +186,6 @@ export const ChatIaComponent: React.FC = () => {
             </button>
           </div>
         </div>
-
-        {/* Barra de progreso Whisper */}
-        {whisperLoading && (
-          <div className="mt-3 p-3 bg-violet-50 border border-violet-200 text-violet-900 text-xs rounded-xl space-y-1.5">
-            <div className="flex justify-between items-center font-medium">
-              <span className="truncate pr-2">
-                🎙️ {whisperStatusText || `Descargando ${WHISPER_MODELS.find((m) => m.id === whisperModel)?.name}...`}
-              </span>
-              <span className="font-bold shrink-0">{whisperProgress}%</span>
-            </div>
-            <div className="w-full bg-violet-200/80 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-violet-500 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${whisperProgress}%` }}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Banner modelo activo */}
         <div className="mt-3 text-xs flex items-center gap-2 text-gray-500 bg-white/60 px-3 py-1.5 rounded-lg border border-gray-200/60">
@@ -531,15 +265,17 @@ export const ChatIaComponent: React.FC = () => {
           return (
             <div
               key={msg.id}
-              className={`flex gap-3 max-w-3xl ${isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'
-                }`}
+              className={`flex gap-3 max-w-3xl ${
+                isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'
+              }`}
             >
               {/* Avatar */}
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm shadow-sm ${isUser
-                  ? 'bg-indigo-600 text-white font-bold'
-                  : 'bg-blue-600 text-white'
-                  }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm shadow-sm ${
+                  isUser
+                    ? 'bg-indigo-600 text-white font-bold'
+                    : 'bg-blue-600 text-white'
+                }`}
               >
                 {isUser ? 'Tú' : '☁️'}
               </div>
@@ -547,8 +283,9 @@ export const ChatIaComponent: React.FC = () => {
               {/* Burbuja */}
               <div className="flex flex-col gap-1">
                 <div
-                  className={`flex items-center gap-2 text-[11px] text-gray-400 ${isUser ? 'justify-end' : ''
-                    }`}
+                  className={`flex items-center gap-2 text-[11px] text-gray-400 ${
+                    isUser ? 'justify-end' : ''
+                  }`}
                 >
                   {!isUser && (
                     <span className="font-semibold text-gray-700">
@@ -559,10 +296,11 @@ export const ChatIaComponent: React.FC = () => {
                 </div>
 
                 <div
-                  className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${isUser
-                    ? 'bg-indigo-600 text-white rounded-tr-none'
-                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
-                    }`}
+                  className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
+                    isUser
+                      ? 'bg-indigo-600 text-white rounded-tr-none'
+                      : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                  }`}
                 >
                   {msg.content}
                 </div>
@@ -618,27 +356,6 @@ export const ChatIaComponent: React.FC = () => {
             className="flex-1 bg-transparent border-0 focus:outline-none resize-none text-sm text-gray-900 max-h-32 px-2 py-1 placeholder-gray-400"
           />
 
-          {/* Botón micrófono */}
-          <button
-            onClick={handleMicToggle}
-            disabled={sttEngine === 'whisper' && whisperLoading}
-            title={
-              isListening
-                ? 'Detener dictado'
-                : sttEngine === 'whisper' && whisperLoading
-                  ? `Cargando Whisper ${whisperProgress}%...`
-                  : 'Dictar por voz'
-            }
-            className={`p-2.5 rounded-lg transition shadow-sm shrink-0 flex items-center justify-center text-base ${isListening
-              ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
-              : sttEngine === 'whisper' && whisperLoading
-                ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-              }`}
-          >
-            {isListening ? '⏹️' : '🎙️'}
-          </button>
-
           {/* Botón enviar */}
           <button
             onClick={() => handleSendMessage()}
@@ -652,7 +369,7 @@ export const ChatIaComponent: React.FC = () => {
           </button>
         </div>
 
-        {/* Footer: atajos + estado STT + limpiar */}
+        {/* Footer: atajos + limpiar */}
         <div className="mt-2 flex items-center justify-between text-[11px] text-gray-400 px-1">
           <span>
             Presiona{' '}
@@ -687,70 +404,8 @@ export const ChatIaComponent: React.FC = () => {
           )}
         </div>
 
-        {/* Selector de motor de dictado + modelo Whisper + estado */}
-        <div className="mt-1.5 flex items-center gap-2 px-1 text-[11px] text-gray-400 flex-wrap">
-          <span>🎙️ Dictado:</span>
-
-          {hasWebSpeechAPI() ? (
-            /* Chrome / Edge / Safari: alternar entre Web Speech y Whisper */
-            <button
-              onClick={() =>
-                setSttEngine(sttEngine === 'webspeech' ? 'whisper' : 'webspeech')
-              }
-              className="underline hover:text-indigo-600 transition"
-            >
-              {sttEngine === 'webspeech'
-                ? 'Web Speech API (activo) — cambiar a Whisper Local'
-                : 'Whisper Local (activo) — cambiar a Web Speech API'}
-            </button>
-          ) : (
-            /* Firefox: Whisper obligatorio */
-            <span className="text-amber-600 font-medium">
-              Firefox detectado — usando Whisper Local automáticamente
-            </span>
-          )}
-
-          {/* Selector de modelo Whisper (visible cuando Whisper está activo) */}
-          {sttEngine === 'whisper' && (
-            <select
-              value={whisperModel}
-              onChange={(e) => setWhisperModel(e.target.value)}
-              disabled={whisperLoading}
-              className="bg-white border border-gray-200 text-gray-600 rounded-md px-1.5 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-400 disabled:opacity-50"
-            >
-              {WHISPER_MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.size}) — {m.recommended === 'mobile' ? '📱 Móvil' : '💻 PC'}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {sttEngine === 'whisper' && !whisperReady && !whisperLoading && (
-            <button
-              onClick={handleLoadWhisper}
-              className="underline text-indigo-500 hover:text-indigo-700 transition"
-            >
-              Cargar {WHISPER_MODELS.find((m) => m.id === whisperModel)?.name} ({WHISPER_MODELS.find((m) => m.id === whisperModel)?.size})
-            </button>
-          )}
-          {sttEngine === 'whisper' && whisperLoading && (
-            <span className="text-violet-600">{whisperProgress}% cargando...</span>
-          )}
-          {sttEngine === 'whisper' && whisperReady && (
-            <span className="text-emerald-600 font-medium">
-              ✓ {WHISPER_MODELS.find((m) => m.id === whisperModel)?.name} listo
-            </span>
-          )}
-          {whisperError && (
-            <span className="text-red-500">⚠️ {whisperError}</span>
-          )}
-          {isListening && (
-            <span className="text-red-500 font-medium animate-pulse">
-              ● Escuchando...
-            </span>
-          )}
-        </div>
+        {/* Componente hijo STT (Web Speech API / Whisper) */}
+        <SpeechToText onTranscript={handleTranscript} disabled={isTyping} />
       </div>
     </div>
   );
