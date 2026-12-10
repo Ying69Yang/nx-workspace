@@ -86,7 +86,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
   onTranscript,
   disabled = false,
 }) => {
-  // Firefox no tiene Web Speech API → Whisper por defecto y descarga automática
+  // Si el navegador no expone Web Speech API, usar Whisper por defecto (carga bajo demanda)
   const [sttEngine, setSttEngine] = useState<SttEngine>(() =>
     hasWebSpeechAPI() ? 'webspeech' : 'whisper'
   );
@@ -149,16 +149,6 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
       setWhisperLoading(false);
     }
   };
-
-  const loadWhisperRef = useRef(handleLoadWhisper);
-  loadWhisperRef.current = handleLoadWhisper;
-
-  // Auto-cargar Whisper en Firefox (no tiene Web Speech API)
-  useEffect(() => {
-    if (!hasWebSpeechAPI() && !whisperReady && !whisperLoading && !whisperError) {
-      loadWhisperRef.current();
-    }
-  }, [whisperReady, whisperLoading, whisperError]);
 
   // Si el usuario cambia de modelo Whisper, resetear el pipeline cargado
   useEffect(() => {
@@ -351,9 +341,9 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
               : 'Whisper Local (activo) — cambiar a Web Speech API'}
           </button>
         ) : (
-          /* Firefox: Whisper obligatorio */
+          /* Navegador sin Web Speech API: Whisper por defecto */
           <span className="text-amber-600 font-medium">
-            Firefox detectado — usando Whisper Local automáticamente
+            Web Speech API no disponible — usando Whisper Local
           </span>
         )}
 
