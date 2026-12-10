@@ -8,7 +8,7 @@ export function App() {
           Chat IA Multi-Motor
         </h1>
         <p className="text-sm text-gray-500 mt-1">
-          Alterna dinámicamente entre modelos locales en el navegador (WebGPU / WebLLM) y APIs avanzadas en la nube.
+          Chat con APIs en la nube y dictado por voz (Web Speech API o Whisper local en el navegador).
         </p>
       </header>
 

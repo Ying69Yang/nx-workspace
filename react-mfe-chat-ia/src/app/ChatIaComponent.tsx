@@ -1,154 +1,33 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
+import { CLOUD_MODELS, SUGGESTIONS } from './chatIa.model';
+import { useChatIa } from './useChatIa';
 import { SpeechToText } from './SpeechToText';
 
-interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: string;
-  modelName: string;
-}
-
-interface ModelOption {
-  id: string;
-  name: string;
-  description: string;
-  badge?: string;
-}
-
-const CLOUD_MODELS: ModelOption[] = [
-  {
-    id: 'gemini-flash',
-    name: 'Google Gemini 2.0 Flash',
-    description: 'Multimodal, alta velocidad y tier gratuito generoso.',
-    badge: 'Google AI Studio',
-  },
-  {
-    id: 'deepseek-r1',
-    name: 'DeepSeek R1',
-    description: 'Modelo puntero de razonamiento paso a paso (Chain-of-Thought).',
-    badge: 'OpenRouter / Groq',
-  },
-  {
-    id: 'groq-llama',
-    name: 'Llama 3.3 70B (Groq)',
-    description: 'Inferencia ultrarrápida (~300 tokens/s) vía Groq Cloud.',
-    badge: 'Groq Cloud',
-  },
-];
-
-const SUGGESTIONS = [
-  '¿Cuál es la diferencia entre ejecutar una IA en el navegador y en la nube?',
-  'Explícame cómo funciona WebGPU y WebAssembly',
-  'Dame una idea de arquitectura para microfrontends con Native Federation',
-  '¿Qué ventajas tiene el modelo DeepSeek R1 frente a otros?',
-];
-
 export const ChatIaComponent: React.FC = () => {
-  // ─── Modelo cloud ─────────────────────────────────────────────────────────────
-  const [cloudModel, setCloudModel] = useState<string>(CLOUD_MODELS[0].id);
-  const [cloudApiKey, setCloudApiKey] = useState<string>(() =>
-    localStorage.getItem('chat_ia_cloud_api_key') || ''
-  );
-  const [showSettings, setShowSettings] = useState<boolean>(false);
-
-  // ─── Chat ─────────────────────────────────────────────────────────────────────
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        '¡Hola! Soy tu asistente de IA en la nube. Selecciona un modelo, configura tu API Key gratuita y empieza a chatear. También puedes dictarme tus mensajes con el botón 🎙️.',
-      timestamp: 'Ahora',
-      modelName: CLOUD_MODELS[0].name,
-    },
-  ]);
-  const [input, setInput] = useState<string>('');
-  const [isTyping, setIsTyping] = useState<boolean>(false);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isTyping]);
-
-  // ─── API Key ──────────────────────────────────────────────────────────────────
-  const handleSaveApiKey = (key: string) => {
-    setCloudApiKey(key);
-    localStorage.setItem('chat_ia_cloud_api_key', key);
-  };
-
-  // ─── Recepción de texto dictado desde el componente hijo SpeechToText ─────────
-  const handleTranscript = (text: string, mode: 'replace' | 'append') => {
-    if (mode === 'append') {
-      setInput((prev) => (prev ? `${prev} ${text}` : text));
-    } else {
-      setInput(text);
-    }
-  };
-
-  // ─── Envío de mensaje (cloud mock) ───────────────────────────────────────────
-  const handleSendMessage = async (textToSend?: string) => {
-    const text = (textToSend || input).trim();
-    if (!text || isTyping) return;
-
-    const currentModelObj = CLOUD_MODELS.find((m) => m.id === cloudModel);
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: text,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      modelName: currentModelObj?.name || 'Cloud AI',
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
-    setIsTyping(true);
-
-    // Mock temporal — aquí irá la llamada streaming a la API cloud
-    setTimeout(() => {
-      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${currentModelObj?.name}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${
-        cloudApiKey
-          ? 'usando tu API Key guardada'
-          : '(recuerda configurar tu API Key gratuita en los ajustes)'
-      }.`;
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: botResponse,
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-          modelName: currentModelObj?.name || 'Cloud AI',
-        },
-      ]);
-      setIsTyping(false);
-    }, 1000);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  const currentCloudModelObj = CLOUD_MODELS.find((m) => m.id === cloudModel);
+  const {
+    cloudModel,
+    setCloudModel,
+    cloudApiKey,
+    showSettings,
+    setShowSettings,
+    messages,
+    input,
+    setInput,
+    isTyping,
+    messagesEndRef,
+    currentCloudModelObj,
+    handleSaveApiKey,
+    handleTranscript,
+    handleSendMessage,
+    handleKeyDown,
+    handleClearChat,
+  } = useChatIa();
 
   return (
     <div className="flex flex-col bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden min-h-[640px] max-h-[820px]">
-
       {/* ── 1. Header ─────────────────────────────────────────────────────────── */}
       <div className="p-4 bg-gray-50/80 border-b border-gray-200 backdrop-blur-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-
           {/* Título + badge */}
           <div className="flex items-center gap-2">
             <span className="text-xl">☁️</span>
@@ -174,11 +53,10 @@ export const ChatIaComponent: React.FC = () => {
 
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
-                cloudApiKey
+              className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${cloudApiKey
                   ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
                   : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-              }`}
+                }`}
               title="Configurar API Key"
             >
               <span>⚙️</span>
@@ -265,17 +143,15 @@ export const ChatIaComponent: React.FC = () => {
           return (
             <div
               key={msg.id}
-              className={`flex gap-3 max-w-3xl ${
-                isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'
-              }`}
+              className={`flex gap-3 max-w-3xl ${isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'
+                }`}
             >
               {/* Avatar */}
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm shadow-sm ${
-                  isUser
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm shadow-sm ${isUser
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-blue-600 text-white'
-                }`}
+                  }`}
               >
                 {isUser ? 'Tú' : '☁️'}
               </div>
@@ -283,9 +159,8 @@ export const ChatIaComponent: React.FC = () => {
               {/* Burbuja */}
               <div className="flex flex-col gap-1">
                 <div
-                  className={`flex items-center gap-2 text-[11px] text-gray-400 ${
-                    isUser ? 'justify-end' : ''
-                  }`}
+                  className={`flex items-center gap-2 text-[11px] text-gray-400 ${isUser ? 'justify-end' : ''
+                    }`}
                 >
                   {!isUser && (
                     <span className="font-semibold text-gray-700">
@@ -296,11 +171,10 @@ export const ChatIaComponent: React.FC = () => {
                 </div>
 
                 <div
-                  className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
-                    isUser
+                  className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${isUser
                       ? 'bg-indigo-600 text-white rounded-tr-none'
                       : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
-                  }`}
+                    }`}
                 >
                   {msg.content}
                 </div>
@@ -335,7 +209,7 @@ export const ChatIaComponent: React.FC = () => {
           {SUGGESTIONS.map((s, idx) => (
             <button
               key={idx}
-              onClick={() => handleSendMessage(s)}
+              onClick={() => void handleSendMessage(s)}
               className="bg-white hover:bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full whitespace-nowrap transition shadow-2xs"
             >
               {s}
@@ -358,7 +232,7 @@ export const ChatIaComponent: React.FC = () => {
 
           {/* Botón enviar */}
           <button
-            onClick={() => handleSendMessage()}
+            onClick={() => void handleSendMessage()}
             disabled={!input.trim() || isTyping}
             className="p-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white rounded-lg transition shadow-sm shrink-0 flex items-center justify-center"
             title="Enviar mensaje (Enter)"
@@ -384,19 +258,7 @@ export const ChatIaComponent: React.FC = () => {
           </span>
           {messages.length > 1 && (
             <button
-              onClick={() =>
-                setMessages([
-                  {
-                    id: 'welcome',
-                    role: 'assistant',
-                    content: 'Conversación reiniciada. ¿En qué te puedo ayudar?',
-                    timestamp: 'Ahora',
-                    modelName:
-                      CLOUD_MODELS.find((m) => m.id === cloudModel)?.name ||
-                      'Cloud AI',
-                  },
-                ])
-              }
+              onClick={handleClearChat}
               className="hover:text-red-500 transition"
             >
               Limpiar chat
