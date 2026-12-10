@@ -10,12 +10,22 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "node react-mfe-chat-ia/build-federation.mjs"
-      }
+      },
+      "configurations": {
+        "production": {
+          "command": "node react-mfe-chat-ia/build-federation.mjs"
+        },
+        "development": {
+          "command": "node react-mfe-chat-ia/build-federation.mjs --dev"
+        }
+      },
+      "defaultConfiguration": "production"
     },
     "serve": {
       "executor": "@nx/web:file-server",
       "options": {
-        "buildTarget": "react-mfe-chat-ia:build-federation",
+        "buildTarget": "react-mfe-chat-ia:build-federation:development",
+        "host": "localhost",
         "port": 3002,
         "staticFilePath": "dist/react-mfe-chat-ia",
         "spa": true,

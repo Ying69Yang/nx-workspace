@@ -10,12 +10,22 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "node react-mfe/build-federation.mjs"
-      }
+      },
+      "configurations": {
+        "production": {
+          "command": "node react-mfe/build-federation.mjs"
+        },
+        "development": {
+          "command": "node react-mfe/build-federation.mjs --dev"
+        }
+      },
+      "defaultConfiguration": "production"
     },
     "serve": {
       "executor": "@nx/web:file-server",
       "options": {
-        "buildTarget": "react-mfe:build-federation",
+        "buildTarget": "react-mfe:build-federation:development",
+        "host": "localhost",
         "port": 3000,
         "staticFilePath": "dist/react-mfe",
         "spa": true,

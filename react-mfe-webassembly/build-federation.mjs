@@ -312,10 +312,10 @@ async function writeIndexHtml() {
   }
 
   const files = await readdir(outputDir);
-  const bundle = files.find((f) => /^web-component-.*\.js$/.test(f) && !f.endsWith(".css"));
+  const bundle = files.find((f) => /^web-component(-.*)?\.js$/.test(f));
   if (!bundle) throw new Error(`[react19] No se encontro el bundle web-component-*.js.`);
 
-  const bundleCssFile = files.find((f) => /^web-component-.*\.css$/.test(f));
+  const bundleCssFile = files.find((f) => /^web-component(-.*)?\.css$/.test(f));
   let importMapInline = { imports: {} };
   try {
     importMapInline = JSON.parse(await readFile(path.join(outputDir, "importmap.json"), "utf-8"));
@@ -347,8 +347,10 @@ ${JSON.stringify(importMapInline, null, 2)}
   return { indexPath, bundle, cssFile: bundleCssFile };
 }
 
+const isDev = process.argv.includes('--dev') || process.env.NODE_ENV === 'development';
+
 async function build() {
-  console.log("[react19] Limpiando salida...");
+  console.log(`[react19] Limpiando salida (${isDev ? 'development/localhost' : 'production'})...`);
   const { rm, mkdir } = await import("node:fs/promises");
   await rm(outputDir, { recursive: true, force: true });
   await rm(cacheDir, { recursive: true, force: true });
@@ -356,16 +358,16 @@ async function build() {
 
   console.log("[react19] Compilando AssemblyScript a WebAssembly...");
   const asc = await import("assemblyscript/asc");
-  const ascResult = await asc.main([
+  const ascArgs = [
     "react-mfe-webassembly/assembly/index.ts",
-    "--target", "release",
+    "--target", isDev ? "debug" : "release",
     "--outFile", path.join(outputDir, "imgSIMD.wasm"),
-    "-O3",               // <--- Optimización matemática y de bucles agresiva (Level 3)
-    "--noAssert",        // <--- CRUCIAL: Elimina la sobrecarga de comprobar límites de memoria
+    ...(isDev ? ["--sourceMap", "--debug"] : ["-O3", "--noAssert"]),
     "--runtime", "stub",
     "--exportRuntime",
     "--enable", "simd"
-  ]);
+  ];
+  const ascResult = await asc.main(ascArgs);
   if (ascResult && ascResult.error) {
     throw new Error(`AssemblyScript compilation failed: ${ascResult.error.message}`);
   }
@@ -378,7 +380,7 @@ async function build() {
       workspaceRoot,
       outputPath: "dist/react-mfe-webassembly",
       tsConfig: "react-mfe-webassembly/tsconfig.app.json",
-      dev: false,
+      dev: isDev,
       verbose: true,
       adapterConfig: { plugins: [], frameworks: [] },
       esbuildConfig: {

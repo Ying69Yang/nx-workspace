@@ -31,6 +31,28 @@ const angularApp = new AngularNodeAppEngine();
  * ```
  */
 
+function isLocalhostRequest(req: express.Request): boolean {
+  const host = (req.hostname || '').toLowerCase();
+  const ip = (req.ip || req.socket?.remoteAddress || '').toLowerCase();
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  const isLoopbackIp =
+    ip === '127.0.0.1' ||
+    ip === '::1' ||
+    ip === '::ffff:127.0.0.1';
+  return isLocalHost && isLoopbackIp;
+}
+
+/**
+ * Serve source maps only for localhost requests
+ */
+app.use((req, res, next) => {
+  if (req.path.endsWith('.map') && !isLocalhostRequest(req)) {
+    res.status(403).end();
+    return;
+  }
+  next();
+});
+
 /**
  * Serve static files from /browser
  */

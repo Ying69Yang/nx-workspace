@@ -30,7 +30,7 @@ const WHISPER_MODELS: WhisperModel[] = [
 
 // Tipos mínimos para Web Speech API (no siempre presentes en lib.dom)
 interface SpeechRecognitionStatic {
-  new (): SpeechRecognition;
+  new(): SpeechRecognition;
 }
 
 interface SpeechRecognition {
@@ -201,14 +201,14 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
     if (sttEngine === 'webspeech') {
       const SpeechRecognitionCtor =
         typeof window !== 'undefined' &&
-        ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
+          ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
           ? ((window as unknown as {
-              SpeechRecognition?: SpeechRecognitionStatic;
+            SpeechRecognition?: SpeechRecognitionStatic;
+            webkitSpeechRecognition?: SpeechRecognitionStatic;
+          }).SpeechRecognition ??
+            (window as unknown as {
               webkitSpeechRecognition?: SpeechRecognitionStatic;
-            }).SpeechRecognition ??
-              (window as unknown as {
-                webkitSpeechRecognition?: SpeechRecognitionStatic;
-              }).webkitSpeechRecognition)
+            }).webkitSpeechRecognition)
           : undefined;
       if (!SpeechRecognitionCtor) {
         setWhisperError('Web Speech API no está disponible en este navegador.');
@@ -325,13 +325,12 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
                 ? `Cargando Whisper ${whisperProgress}%...`
                 : 'Dictar por voz'
           }
-          className={`px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1.5 font-medium ${
-            isListening
-              ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
-              : disabled || (sttEngine === 'whisper' && whisperLoading)
-                ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-          }`}
+          className={`px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1.5 font-medium ${isListening
+            ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
+            : disabled || (sttEngine === 'whisper' && whisperLoading)
+              ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+              : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+            }`}
         >
           <span>{isListening ? '⏹️' : '🎙️'}</span>
           <span>{isListening ? 'Detener' : 'Dictar'}</span>

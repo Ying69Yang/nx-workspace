@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
   cacheDir: '../node_modules/.vite/react-mfe',
   server: {
@@ -24,6 +24,7 @@ export default defineConfig(() => ({
     outDir: '../dist/react-mfe',
     emptyOutDir: true,
     reportCompressedSize: true,
+    sourcemap: mode === 'development',
     commonjsOptions: {
       transformMixedEsModules: true,
     },

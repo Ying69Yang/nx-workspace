@@ -312,10 +312,10 @@ async function writeIndexHtml() {
   }
 
   const files = await readdir(outputDir);
-  const bundle = files.find((f) => /^web-component-.*\.js$/.test(f) && !f.endsWith(".css"));
+  const bundle = files.find((f) => /^web-component(-.*)?\.js$/.test(f));
   if (!bundle) throw new Error(`[react19] No se encontro el bundle web-component-*.js.`);
 
-  const bundleCssFile = files.find((f) => /^web-component-.*\.css$/.test(f));
+  const bundleCssFile = files.find((f) => /^web-component(-.*)?\.css$/.test(f));
   let importMapInline = { imports: {} };
   try {
     importMapInline = JSON.parse(await readFile(path.join(outputDir, "importmap.json"), "utf-8"));
@@ -347,8 +347,10 @@ ${JSON.stringify(importMapInline, null, 2)}
   return { indexPath, bundle, cssFile: bundleCssFile };
 }
 
+const isDev = process.argv.includes('--dev') || process.env.NODE_ENV === 'development';
+
 async function build() {
-  console.log("[react19] Limpiando salida...");
+  console.log(`[react19] Limpiando salida (${isDev ? 'development/localhost' : 'production'})...`);
   const { rm, mkdir } = await import("node:fs/promises");
   await rm(outputDir, { recursive: true, force: true });
   await rm(cacheDir, { recursive: true, force: true });
@@ -361,7 +363,7 @@ async function build() {
       workspaceRoot,
       outputPath: "dist/react-mfe",
       tsConfig: "react-mfe/tsconfig.app.json",
-      dev: false,
+      dev: isDev,
       verbose: true,
       adapterConfig: { plugins: [], frameworks: [] },
       esbuildConfig: {
