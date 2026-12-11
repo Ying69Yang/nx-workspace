@@ -1,17 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import type React from 'react';
-import {
-  CLOUD_MODELS,
-  createWelcomeMessage,
-  loadCloudApiKey,
-  saveCloudApiKey,
-  type Message,
-} from './chatIa.model';
+import { createWelcomeMessage, type Message } from './chatIa.model';
+import { CLOUD_MODELS, type CloudModelOption } from './cloudModels.model';
 
 export const useChatIa = () => {
-  const [cloudModel, setCloudModel] = useState<string>(CLOUD_MODELS[0].id);
-  const [cloudApiKey, setCloudApiKey] = useState<string>(() => loadCloudApiKey());
-  const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [selectedModel, setSelectedModel] = useState<CloudModelOption>(CLOUD_MODELS[0]);
+  const [cloudApiKey, setCloudApiKey] = useState<string>('');
 
   const [messages, setMessages] = useState<Message[]>(() => [
     createWelcomeMessage(CLOUD_MODELS[0].name),
@@ -24,12 +18,13 @@ export const useChatIa = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  const currentCloudModelObj = CLOUD_MODELS.find((m) => m.id === cloudModel);
+  const handleModelChange = useCallback((model: CloudModelOption) => {
+    setSelectedModel(model);
+  }, []);
 
-  const handleSaveApiKey = (key: string) => {
-    setCloudApiKey(key);
-    saveCloudApiKey(key);
-  };
+  const handleApiKeyChange = useCallback((apiKey: string) => {
+    setCloudApiKey(apiKey);
+  }, []);
 
   const handleTranscript = (text: string, mode: 'replace' | 'append') => {
     if (mode === 'append') {
@@ -43,7 +38,7 @@ export const useChatIa = () => {
     const text = (textToSend || input).trim();
     if (!text || isTyping) return;
 
-    const modelName = currentCloudModelObj?.name || 'Cloud AI';
+    const modelName = selectedModel?.name || 'Cloud AI';
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -93,22 +88,17 @@ export const useChatIa = () => {
   };
 
   const handleClearChat = () => {
-    setMessages([createWelcomeMessage(currentCloudModelObj?.name || 'Cloud AI', true)]);
+    setMessages([createWelcomeMessage(selectedModel?.name || 'Cloud AI', true)]);
   };
 
   return {
-    cloudModel,
-    setCloudModel,
-    cloudApiKey,
-    showSettings,
-    setShowSettings,
     messages,
     input,
     setInput,
     isTyping,
     messagesEndRef,
-    currentCloudModelObj,
-    handleSaveApiKey,
+    handleModelChange,
+    handleApiKeyChange,
     handleTranscript,
     handleSendMessage,
     handleKeyDown,

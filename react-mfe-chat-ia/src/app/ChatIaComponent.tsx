@@ -1,22 +1,18 @@
 import React from 'react';
-import { CLOUD_MODELS, SUGGESTIONS } from './chatIa.model';
+import { SUGGESTIONS } from './chatIa.model';
 import { useChatIa } from './useChatIa';
+import { CloudModels } from './CloudModels';
 import { SpeechToText } from './SpeechToText';
 
 export const ChatIaComponent: React.FC = () => {
   const {
-    cloudModel,
-    setCloudModel,
-    cloudApiKey,
-    showSettings,
-    setShowSettings,
     messages,
     input,
     setInput,
     isTyping,
     messagesEndRef,
-    currentCloudModelObj,
-    handleSaveApiKey,
+    handleModelChange,
+    handleApiKeyChange,
     handleTranscript,
     handleSendMessage,
     handleKeyDown,
@@ -26,114 +22,21 @@ export const ChatIaComponent: React.FC = () => {
   return (
     <div className="flex flex-col bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden min-h-[640px] max-h-[820px]">
       {/* ── 1. Header ─────────────────────────────────────────────────────────── */}
-      <div className="p-4 bg-gray-50/80 border-b border-gray-200 backdrop-blur-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Título + badge */}
-          <div className="flex items-center gap-2">
-            <span className="text-xl">☁️</span>
-            <div>
-              <h2 className="text-sm font-bold text-gray-800">Chat IA Multi-Motor</h2>
-              <p className="text-[11px] text-gray-500">Modelos en la nube · dictado por voz</p>
-            </div>
-          </div>
-
-          {/* Selector de modelo + ajustes */}
-          <div className="flex items-center gap-2">
-            <select
-              value={cloudModel}
-              onChange={(e) => setCloudModel(e.target.value)}
-              className="bg-white border border-gray-300 text-gray-800 text-xs font-medium rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            >
-              {CLOUD_MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              onClick={() => setShowSettings(!showSettings)}
-              className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${cloudApiKey
-                  ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-                  : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                }`}
-              title="Configurar API Key"
-            >
-              <span>⚙️</span>
-              <span>{cloudApiKey ? 'Key configurada' : 'Añadir API Key'}</span>
-            </button>
+      <div className="p-4 bg-gray-50/80 border-b border-gray-200 backdrop-blur-sm space-y-3">
+        {/* Título + badge */}
+        <div className="flex items-center gap-2">
+          <span className="text-xl">☁️</span>
+          <div>
+            <h2 className="text-sm font-bold text-gray-800">Chat IA Multi-Motor</h2>
+            <p className="text-[11px] text-gray-500">Modelos en la nube · dictado por voz</p>
           </div>
         </div>
 
-        {/* Banner modelo activo */}
-        <div className="mt-3 text-xs flex items-center gap-2 text-gray-500 bg-white/60 px-3 py-1.5 rounded-lg border border-gray-200/60">
-          <span className="text-blue-600 font-semibold">⚡ Máxima Potencia</span>
-          <span>•</span>
-          <span>Servidores cloud sin consumo de tu hardware</span>
-          <span>•</span>
-          <span className="text-gray-400">{currentCloudModelObj?.description}</span>
-        </div>
-
-        {/* Panel API Key */}
-        {showSettings && (
-          <div className="mt-3 p-4 bg-white border border-indigo-100 rounded-xl shadow-sm text-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-gray-900 text-sm">
-                Configuración de API Key (BYOK)
-              </h4>
-              <button
-                onClick={() => setShowSettings(false)}
-                className="text-gray-400 hover:text-gray-600 text-sm"
-              >
-                ✕
-              </button>
-            </div>
-            <p className="text-gray-600">
-              Tu API key se guarda exclusivamente en el{' '}
-              <code className="bg-gray-100 px-1 py-0.5 rounded">localStorage</code>{' '}
-              de tu navegador y nunca viaja a servidores intermedios.
-            </p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                placeholder="Pega aquí tu API Key (Google AI Studio, Groq u OpenRouter)..."
-                value={cloudApiKey}
-                onChange={(e) => handleSaveApiKey(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs"
-              />
-              <button
-                onClick={() => setShowSettings(false)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition"
-              >
-                Guardar
-              </button>
-            </div>
-            <div className="text-[11px] text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
-              <span>
-                🔑 <strong>Gemini:</strong> Obtén gratis en{' '}
-                <a
-                  href="https://aistudio.google.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-indigo-600 underline"
-                >
-                  aistudio.google.com
-                </a>
-              </span>
-              <span>
-                ⚡ <strong>Groq:</strong> Obtén gratis en{' '}
-                <a
-                  href="https://console.groq.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-indigo-600 underline"
-                >
-                  console.groq.com
-                </a>
-              </span>
-            </div>
-          </div>
-        )}
+        {/* Componente hijo CloudModels (Selector de modelos gratuitos + API Key) */}
+        <CloudModels
+          onModelChange={handleModelChange}
+          onApiKeyChange={handleApiKeyChange}
+        />
       </div>
 
       {/* ── 2. Área de mensajes ────────────────────────────────────────────────── */}
@@ -149,8 +52,8 @@ export const ChatIaComponent: React.FC = () => {
               {/* Avatar */}
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm shadow-sm ${isUser
-                    ? 'bg-indigo-600 text-white font-bold'
-                    : 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white font-bold'
+                  : 'bg-blue-600 text-white'
                   }`}
               >
                 {isUser ? 'Tú' : '☁️'}
@@ -172,8 +75,8 @@ export const ChatIaComponent: React.FC = () => {
 
                 <div
                   className={`px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${isUser
-                      ? 'bg-indigo-600 text-white rounded-tr-none'
-                      : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                    ? 'bg-indigo-600 text-white rounded-tr-none'
+                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
                     }`}
                 >
                   {msg.content}
