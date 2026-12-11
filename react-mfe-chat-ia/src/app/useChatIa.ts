@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import type React from 'react';
 import { createWelcomeMessage, type Message } from './chatIa.model';
 import { CLOUD_MODELS, type CloudModelOption } from './cloudModels.model';
+import { GEMINI_4_HYDROGEN_MODEL_ID, streamGeminiHydrogen } from './gemini.service';
 
 export const useChatIa = () => {
   const [selectedModel, setSelectedModel] = useState<CloudModelOption>(CLOUD_MODELS[0]);
@@ -55,27 +56,73 @@ export const useChatIa = () => {
     setInput('');
     setIsTyping(true);
 
-    // Mock temporal — aquí irá la llamada streaming a la API cloud
+    const createAssistantMessage = (content: string, id = (Date.now() + 1).toString()): Message => ({
+      id,
+      role: 'assistant',
+      content,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      modelName,
+    });
+
+    if (selectedModel?.id === GEMINI_4_HYDROGEN_MODEL_ID) {
+      if (!cloudApiKey.trim()) {
+        setMessages((prev) => [
+          ...prev,
+          createAssistantMessage(
+            '🔑 Configura tu API Key gratuita de Google AI Studio en **Añadir API Key** para usar **Gemini 4 Hydrogen**.'
+          ),
+        ]);
+        setIsTyping(false);
+        return;
+      }
+
+      const assistantId = (Date.now() + 1).toString();
+      let hasInsertedBubble = false;
+
+      try {
+        const finalText = await streamGeminiHydrogen({
+          apiKey: cloudApiKey,
+          prompt: text,
+          history: messages,
+          onChunk: (accumulatedText) => {
+            if (!hasInsertedBubble) {
+              hasInsertedBubble = true;
+              setMessages((prev) => [...prev, createAssistantMessage(accumulatedText, assistantId)]);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) => (m.id === assistantId ? { ...m, content: accumulatedText } : m))
+              );
+            }
+          },
+        });
+
+        if (!hasInsertedBubble) {
+          setMessages((prev) => [...prev, createAssistantMessage(finalText, assistantId)]);
+        }
+      } catch (error) {
+        const errorMsg =
+          error instanceof Error ? error.message : 'Error desconocido al conectar con Gemini.';
+        setMessages((prev) => [
+          ...prev,
+          createAssistantMessage(`⚠️ **Error en Gemini 4 Hydrogen:** ${errorMsg}`),
+        ]);
+      } finally {
+        setIsTyping(false);
+      }
+      return;
+    }
+
+    // Mock temporal para otros modelos (p. ej. OpenRouter)
     setTimeout(() => {
-      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${modelName}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${
-        cloudApiKey
+      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${modelName}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${cloudApiKey
           ? 'usando tu API Key guardada'
           : '(recuerda configurar tu API Key gratuita en los ajustes)'
-      }.`;
+        }.`;
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: botResponse,
-          timestamp: new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-          modelName,
-        },
-      ]);
+      setMessages((prev) => [...prev, createAssistantMessage(botResponse)]);
       setIsTyping(false);
     }, 1000);
   };
