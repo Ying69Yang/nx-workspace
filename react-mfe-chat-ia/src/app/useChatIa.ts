@@ -3,6 +3,7 @@ import type React from 'react';
 import { createWelcomeMessage, type Message } from './chatIa.model';
 import { CLOUD_MODELS, type CloudModelOption } from './cloudModels.model';
 import { GEMINI_4_HYDROGEN_MODEL_ID, streamGeminiHydrogen } from './gemini.service';
+import { NEMOTRON_3_ULTRA_MODEL_ID, streamNemotronUltra } from './openrouter.service';
 
 export const useChatIa = () => {
   const [selectedModel, setSelectedModel] = useState<CloudModelOption>(CLOUD_MODELS[0]);
@@ -67,12 +68,28 @@ export const useChatIa = () => {
       modelName,
     });
 
-    if (selectedModel?.id === GEMINI_4_HYDROGEN_MODEL_ID) {
+    const providers = {
+      [GEMINI_4_HYDROGEN_MODEL_ID]: {
+        providerLabel: 'Google AI Studio',
+        stream: streamGeminiHydrogen,
+      },
+      [NEMOTRON_3_ULTRA_MODEL_ID]: {
+        providerLabel: 'OpenRouter',
+        stream: streamNemotronUltra,
+      },
+    } as const;
+
+    const activeProvider =
+      selectedModel?.id && selectedModel.id in providers
+        ? providers[selectedModel.id as keyof typeof providers]
+        : null;
+
+    if (activeProvider) {
       if (!cloudApiKey.trim()) {
         setMessages((prev) => [
           ...prev,
           createAssistantMessage(
-            '🔑 Configura tu API Key gratuita de Google AI Studio en **Añadir API Key** para usar **Gemini 4 Hydrogen**.'
+            `🔑 Configura tu API Key gratuita de ${activeProvider.providerLabel} en **Añadir API Key** para usar **${modelName}**.`
           ),
         ]);
         setIsTyping(false);
@@ -83,7 +100,7 @@ export const useChatIa = () => {
       let hasInsertedBubble = false;
 
       try {
-        const finalText = await streamGeminiHydrogen({
+        const finalText = await activeProvider.stream({
           apiKey: cloudApiKey,
           prompt: text,
           history: messages,
@@ -104,10 +121,10 @@ export const useChatIa = () => {
         }
       } catch (error) {
         const errorMsg =
-          error instanceof Error ? error.message : 'Error desconocido al conectar con Gemini.';
+          error instanceof Error ? error.message : `Error desconocido al conectar con ${modelName}.`;
         setMessages((prev) => [
           ...prev,
-          createAssistantMessage(`⚠️ **Error en Gemini 4 Hydrogen:** ${errorMsg}`),
+          createAssistantMessage(`⚠️ **Error en ${modelName}:** ${errorMsg}`),
         ]);
       } finally {
         setIsTyping(false);

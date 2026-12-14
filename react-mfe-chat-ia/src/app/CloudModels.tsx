@@ -1,5 +1,9 @@
 import React from 'react';
-import { CLOUD_MODELS, type CloudModelOption } from './cloudModels.model';
+import {
+  CLOUD_MODELS,
+  type CloudModelOption,
+  type CloudProviderId,
+} from './cloudModels.model';
 import { useCloudModels } from './useCloudModels';
 
 export interface CloudModelsProps {
@@ -7,19 +11,48 @@ export interface CloudModelsProps {
   onApiKeyChange?: (apiKey: string) => void;
 }
 
+const API_KEY_PROVIDERS: Array<{
+  provider: CloudProviderId;
+  label: string;
+  placeholder: string;
+  linkUrl: string;
+  linkText: string;
+}> = [
+  {
+    provider: 'google',
+    label: '🔑 Google AI Studio (Gemini 4 Hydrogen)',
+    placeholder: 'Pega aquí tu API Key de Google AI Studio...',
+    linkUrl: 'https://aistudio.google.com/',
+    linkText: 'aistudio.google.com',
+  },
+  {
+    provider: 'openrouter',
+    label: '🌐 OpenRouter (Nemotron 3 Ultra)',
+    placeholder: 'Pega aquí tu API Key de OpenRouter...',
+    linkUrl: 'https://openrouter.ai/keys',
+    linkText: 'openrouter.ai/keys',
+  },
+];
+
 export const CloudModels: React.FC<CloudModelsProps> = ({
   onModelChange,
   onApiKeyChange,
 }) => {
   const {
     cloudModel,
-    cloudApiKey,
+    cloudApiKeys,
+    activeApiKey,
     showSettings,
     setShowSettings,
     currentCloudModelObj,
     handleSelectModel,
     handleSaveApiKey,
   } = useCloudModels({ onModelChange, onApiKeyChange });
+
+  const activeProviderConfig =
+    API_KEY_PROVIDERS.find(
+      (item) => item.provider === currentCloudModelObj.provider
+    ) || API_KEY_PROVIDERS[0];
 
   return (
     <div className="space-y-3">
@@ -41,14 +74,15 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
         <button
           type="button"
           onClick={() => setShowSettings(!showSettings)}
-          className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${cloudApiKey
-            ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-            : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-            }`}
-          title="Configurar API Key"
+          className={`p-2 rounded-lg border text-xs font-medium transition flex items-center gap-1.5 ${
+            activeApiKey.trim()
+              ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+              : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+          }`}
+          title="Configurar API Keys"
         >
           <span>⚙️</span>
-          <span>{cloudApiKey ? 'Key configurada' : 'Añadir API Key'}</span>
+          <span>{activeApiKey.trim() ? 'Key configurada' : 'Añadir API Key'}</span>
         </button>
       </div>
 
@@ -61,12 +95,12 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
         <span className="text-gray-400">{currentCloudModelObj.description}</span>
       </div>
 
-      {/* Panel API Key */}
+      {/* Panel API Keys */}
       {showSettings && (
         <div className="p-4 bg-white border border-indigo-100 rounded-xl shadow-sm text-xs space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-gray-900 text-sm">
-              Configuración de API Key (BYOK)
+              Configuración de API Keys (BYOK)
             </h4>
             <button
               type="button"
@@ -77,49 +111,41 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
             </button>
           </div>
           <p className="text-gray-600">
-            Tu API key se guarda exclusivamente en el{' '}
+            Tus API keys se guardan exclusivamente en el{' '}
             <code className="bg-gray-100 px-1 py-0.5 rounded">localStorage</code>{' '}
-            de tu navegador y nunca viaja a servidores intermedios.
+            de tu navegador y nunca viajan a servidores intermedios.
           </p>
-          <div className="flex gap-2">
-            <input
-              type="password"
-              placeholder="Pega aquí tu API Key (Google AI Studio u OpenRouter)..."
-              value={cloudApiKey}
-              onChange={(e) => handleSaveApiKey(e.target.value)}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs"
-            />
-            <button
-              type="button"
-              onClick={() => setShowSettings(false)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition"
-            >
-              Guardar
-            </button>
-          </div>
-          <div className="text-[11px] text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
-            <span>
-              🔑 <strong>Google AI Studio (Gemini):</strong> Obtén gratis en{' '}
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px] text-gray-600">
+              <span className="font-semibold">{activeProviderConfig.label}</span>
               <a
-                href="https://aistudio.google.com/"
+                href={activeProviderConfig.linkUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-indigo-600 underline"
               >
-                aistudio.google.com
+                Obtener gratis en {activeProviderConfig.linkText}
               </a>
-            </span>
-            <span>
-              🌐 <strong>OpenRouter (Nemotron):</strong> Obtén gratis en{' '}
-              <a
-                href="https://openrouter.ai/keys"
-                target="_blank"
-                rel="noreferrer"
-                className="text-indigo-600 underline"
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                placeholder={activeProviderConfig.placeholder}
+                value={cloudApiKeys[activeProviderConfig.provider]}
+                onChange={(e) =>
+                  handleSaveApiKey(activeProviderConfig.provider, e.target.value)
+                }
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => setShowSettings(false)}
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition"
               >
-                openrouter.ai/keys
-              </a>
-            </span>
+                Guardar
+              </button>
+            </div>
           </div>
         </div>
       )}
