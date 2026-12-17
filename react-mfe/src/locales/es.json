@@ -1,0 +1,12 @@
+{
+  "camera": {
+    "title": "Cámara Micro Frontend",
+    "description": "Haz clic en el botón de abajo para tomar una foto usando la cámara de tu dispositivo.",
+    "takePhoto": "📸 Tomar Foto",
+    "preview": "Vista previa:",
+    "error": "Error",
+    "permissionDenied": "Permiso de cámara denegado. Por favor, habilítalo en la configuración del navegador.",
+    "notSupported": "Tu navegador no soporta la API de cámara.",
+    "loading": "Cargando cámara..."
+  }
+}

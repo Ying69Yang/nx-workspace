@@ -1,0 +1,24 @@
+{
+  "name": "shared-i18n",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/i18n/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "tsConfig": "libs/shared/i18n/tsconfig.lib.json",
+        "packageJson": "libs/shared/i18n/package.json",
+        "rootDir": "libs/shared/i18n/src",
+        "declaration": true
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/i18n/**/*.ts"]
+      }
+    }
+  }
+}

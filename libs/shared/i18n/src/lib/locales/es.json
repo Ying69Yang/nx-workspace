@@ -1,0 +1,40 @@
+{
+  "common": {
+    "appName": "📸 MyApp",
+    "home": "Inicio",
+    "camera": "Cámara",
+    "webAssembly": "WebAssembly",
+    "chatIA": "Chat IA",
+    "language": "Idioma",
+    "spanish": "Español",
+    "english": "Inglés",
+    "loading": "Cargando...",
+    "error": "Error",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "navigation": {
+    "home": "Inicio",
+    "camera": "Cámara (MFE)",
+    "webAssembly": "WebAssembly (MFE)",
+    "chatIA": "Chat IA (MFE)"
+  },
+  "errors": {
+    "generic": "Ha ocurrido un error inesperado",
+    "network": "Error de conexión",
+    "notFound": "Página no encontrada",
+    "unauthorized": "No autorizado",
+    "forbidden": "Acceso denegado",
+    "serverError": "Error del servidor"
+  },
+  "footer": {
+    "rights": "Todos los derechos reservados",
+    "privacy": "Política de privacidad",
+    "terms": "Términos y condiciones"
+  }
+}

@@ -2,15 +2,15 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
   {
-    path: 'react-mfe',
+    path: ':lang/react-mfe',
+    renderMode: RenderMode.Server,
+  },
+  {
+    path: ':lang/react-mfe-webassembly',
     renderMode: RenderMode.Client,
   },
   {
-    path: 'react-mfe-webassembly',
-    renderMode: RenderMode.Client,
-  },
-  {
-    path: 'react-mfe-chat-ia',
+    path: ':lang/react-mfe-chat-ia',
     renderMode: RenderMode.Client,
   },
   {

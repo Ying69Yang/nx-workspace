@@ -1,15 +1,58 @@
 <div class="flex flex-col min-h-screen">
   <header class="bg-primary-700 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between shadow-md">
-    <div class="text-xl sm:text-2xl font-bold">📸 MyApp</div>
-    <nav class="flex gap-4 sm:gap-6">
-      <a routerLink="/" routerLinkActive="!text-white" [routerLinkActiveOptions]="{exact: true}"
-        class="text-white/80 no-underline font-medium hover:text-white transition-colors">Home</a>
-      <a routerLink="/react-mfe" routerLinkActive="!text-white"
-        class="text-white/80 no-underline font-medium hover:text-white transition-colors">Camera (MFE)</a>
-      <a routerLink="/react-mfe-webassembly" routerLinkActive="!text-white"
-        class="text-white/80 no-underline font-medium hover:text-white transition-colors">WebAssembly (MFE)</a>
-      <a routerLink="/react-mfe-chat-ia" routerLinkActive="!text-white"
-        class="text-white/80 no-underline font-medium hover:text-white transition-colors">Chat IA (MFE)</a>
+    <div class="text-xl sm:text-2xl font-bold">{{ i18n.t('common:appName') }}</div>
+    
+    <nav class="flex items-center gap-4 sm:gap-6">
+      <a [routerLink]="['/', i18n.currentLocale(), '']" 
+         routerLinkActive="!text-white" 
+         [routerLinkActiveOptions]="{exact: true}"
+         class="text-white/80 no-underline font-medium hover:text-white transition-colors">
+        {{ i18n.t('navigation:home') }}
+      </a>
+      <a [routerLink]="['/', i18n.currentLocale(), 'react-mfe']" 
+         routerLinkActive="!text-white"
+         class="text-white/80 no-underline font-medium hover:text-white transition-colors">
+        {{ i18n.t('navigation:camera') }}
+      </a>
+      <a [routerLink]="['/', i18n.currentLocale(), 'react-mfe-webassembly']" 
+         routerLinkActive="!text-white"
+         class="text-white/80 no-underline font-medium hover:text-white transition-colors">
+        {{ i18n.t('navigation:webAssembly') }}
+      </a>
+      <a [routerLink]="['/', i18n.currentLocale(), 'react-mfe-chat-ia']" 
+         routerLinkActive="!text-white"
+         class="text-white/80 no-underline font-medium hover:text-white transition-colors">
+        {{ i18n.t('navigation:chatIA') }}
+      </a>
+
+      <!-- Language Switcher -->
+      <div class="relative ml-4">
+        <button 
+          (click)="toggleLangMenu()" 
+          class="flex items-center gap-1 bg-primary-600 px-3 py-1.5 rounded text-sm font-medium hover:bg-primary-500 transition-colors"
+          aria-label="Cambiar idioma"
+          aria-expanded="langMenuOpen()"
+        >
+          <span class="text-xs">{{ i18n.currentLocale() === 'es' ? '🇪🇸' : '🇺🇸' }}</span>
+          <span>{{ i18n.currentLocaleName() }}</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
+        
+        @if (langMenuOpen()) {
+          <div class="absolute right-0 mt-1 w-32 bg-white text-gray-800 rounded shadow-lg py-1 border z-20">
+            @for (loc of i18n.supportedLocales; track loc) {
+              <button 
+                (click)="changeLang(loc)" 
+                class="w-full px-3 py-2 text-left hover:bg-gray-100 flex items-center gap-2"
+                [class.font-semibold]="loc === i18n.currentLocale()"
+              >
+                <span>{{ loc === 'es' ? '🇪🇸' : '🇺🇸' }}</span>
+                {{ loc === 'es' ? i18n.t('common:spanish') : i18n.t('common:english') }}
+              </button>
+            }
+          </div>
+        }
+      </div>
     </nav>
   </header>
 

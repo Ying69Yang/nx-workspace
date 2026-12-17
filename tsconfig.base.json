@@ -15,7 +15,8 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@nx-workspace/utils": ["./libs/shared/utils/src/index.ts"],
-      "@nx-workspace/models": ["./libs/shared/models/src/index.ts"]
+      "@nx-workspace/models": ["./libs/shared/models/src/index.ts"],
+      "@nx-workspace/shared-i18n": ["./libs/shared/i18n/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,0 +1,8 @@
+{
+  "shell": {
+    "welcome": "Welcome to {{appName}}",
+    "selectLanguage": "Select your language",
+    "mfeLoading": "Loading micro frontend...",
+    "mfeError": "Error loading micro frontend"
+  }
+}
