@@ -1,15 +1,19 @@
 <div class="p-4 border border-dashed border-gray-300 rounded-lg min-h-[300px] relative">
-  @if (loading) {
+  @if (loading && !isServer) {
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-gray-500 font-sans">
-    Loading React Micro Frontend...
+    {{ i18n.t('shell:mfeLoading') }}
   </div>
   }
 
   @if (error) {
   <div class="text-red-700 bg-red-50 p-4 rounded font-sans">
-    {{ error }}
+    {{ i18n.t('shell:mfeError') }}: {{ error }}
   </div>
   }
 
-  <div id="mfe-container"></div>
+  <div id="mfe-container">
+    @if (serverHtml) {
+      <div [innerHTML]="serverHtml"></div>
+    }
+  </div>
 </div>

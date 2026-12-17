@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],
   resolve: {
     alias: {
-      '@nx-workspace/shared-i18n': path.resolve(import.meta.dirname, '../../libs/shared/i18n/src/index.ts'),
+      '@nx-workspace/shared-i18n': path.resolve(import.meta.dirname, '../libs/shared/i18n/src/index.ts'),
     },
   },
   // Uncomment this if you are using workers.

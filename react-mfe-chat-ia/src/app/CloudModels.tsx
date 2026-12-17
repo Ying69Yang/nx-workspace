@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CLOUD_MODELS,
   type CloudModelOption,
@@ -14,21 +15,21 @@ export interface CloudModelsProps {
 const API_KEY_PROVIDERS: Array<{
   provider: CloudProviderId;
   label: string;
-  placeholder: string;
+  placeholderKey: string;
   linkUrl: string;
   linkText: string;
 }> = [
   {
     provider: 'google',
     label: '🔑 Google AI Studio (Gemini 4 Hydrogen)',
-    placeholder: 'Pega aquí tu API Key de Google AI Studio...',
+    placeholderKey: 'chatIa:cloud.googlePlaceholder',
     linkUrl: 'https://aistudio.google.com/',
     linkText: 'aistudio.google.com',
   },
   {
     provider: 'openrouter',
     label: '🌐 OpenRouter (Nemotron 3 Ultra)',
-    placeholder: 'Pega aquí tu API Key de OpenRouter...',
+    placeholderKey: 'chatIa:cloud.openrouterPlaceholder',
     linkUrl: 'https://openrouter.ai/keys',
     linkText: 'openrouter.ai/keys',
   },
@@ -38,6 +39,7 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
   onModelChange,
   onApiKeyChange,
 }) => {
+  const { t } = useTranslation(['chatIa', 'common']);
   const {
     cloudModel,
     cloudApiKeys,
@@ -61,7 +63,7 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
         <select
           value={cloudModel}
           onChange={(e) => handleSelectModel(e.target.value)}
-          aria-label="Seleccionar modelo IA gratuito en la nube"
+          aria-label={t('chatIa:cloud.selectAria')}
           className="bg-white border border-gray-300 text-gray-800 text-xs font-medium rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
         >
           {CLOUD_MODELS.map((m) => (
@@ -79,18 +81,18 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
               ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
               : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
           }`}
-          title="Configurar API Keys"
+          title={t('chatIa:cloud.configureKeysTitle')}
         >
           <span>⚙️</span>
-          <span>{activeApiKey.trim() ? 'Key configurada' : 'Añadir API Key'}</span>
+          <span>{activeApiKey.trim() ? t('chatIa:cloud.keyConfigured') : t('chatIa:cloud.addApiKey')}</span>
         </button>
       </div>
 
       {/* Banner modelo activo */}
       <div className="text-xs flex flex-wrap items-center gap-2 text-gray-500 bg-white/60 px-3 py-1.5 rounded-lg border border-gray-200/60">
-        <span className="text-blue-600 font-semibold">⚡ Máxima Potencia</span>
+        <span className="text-blue-600 font-semibold">{t('chatIa:cloud.maxPower')}</span>
         <span>•</span>
-        <span>Servidores cloud gratuitos ({currentCloudModelObj.badge})</span>
+        <span>{t('chatIa:cloud.freeCloudServers', { badge: currentCloudModelObj.badge })}</span>
         <span>•</span>
         <span className="text-gray-400">{currentCloudModelObj.description}</span>
       </div>
@@ -100,7 +102,7 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
         <div className="p-4 bg-white border border-indigo-100 rounded-xl shadow-sm text-xs space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-gray-900 text-sm">
-              Configuración de API Keys (BYOK)
+              {t('chatIa:cloud.byokTitle')}
             </h4>
             <button
               type="button"
@@ -111,9 +113,9 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
             </button>
           </div>
           <p className="text-gray-600">
-            Tus API keys se guardan exclusivamente en el{' '}
+            {t('chatIa:cloud.byokDescriptionPrefix')}{' '}
             <code className="bg-gray-100 px-1 py-0.5 rounded">localStorage</code>{' '}
-            de tu navegador y nunca viajan a servidores intermedios.
+            {t('chatIa:cloud.byokDescriptionSuffix')}
           </p>
 
           <div className="space-y-1">
@@ -125,13 +127,13 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
                 rel="noreferrer"
                 className="text-indigo-600 underline"
               >
-                Obtener gratis en {activeProviderConfig.linkText}
+                {t('chatIa:cloud.getFreeAt', { site: activeProviderConfig.linkText })}
               </a>
             </div>
             <div className="flex gap-2">
               <input
                 type="password"
-                placeholder={activeProviderConfig.placeholder}
+                placeholder={t(activeProviderConfig.placeholderKey)}
                 value={cloudApiKeys[activeProviderConfig.provider]}
                 onChange={(e) =>
                   handleSaveApiKey(activeProviderConfig.provider, e.target.value)
@@ -143,7 +145,7 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
                 onClick={() => setShowSettings(false)}
                 className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition"
               >
-                Guardar
+                {t('common:save')}
               </button>
             </div>
           </div>

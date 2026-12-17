@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { WHISPER_MODELS } from './stt.model';
 import { useSpeechToText } from './useSpeechToText';
 
@@ -11,6 +12,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
   onTranscript,
   disabled = false,
 }) => {
+  const { t } = useTranslation(['chatIa', 'common']);
   const {
     webSpeechAvailable,
     sttEngine,
@@ -35,7 +37,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
         <div className="p-2.5 bg-violet-50 border border-violet-200 text-violet-900 text-xs rounded-xl space-y-1.5">
           <div className="flex justify-between items-center font-medium">
             <span className="truncate pr-2">
-              🎙️ {whisperStatusText || `Descargando ${selectedWhisperModel?.name}...`}
+              🎙️ {whisperStatusText || t('chatIa:stt.downloading', { name: selectedWhisperModel?.name })}
             </span>
             <span className="font-bold shrink-0">{whisperProgress}%</span>
           </div>
@@ -56,10 +58,10 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
           disabled={disabled || (sttEngine === 'whisper' && whisperLoading)}
           title={
             isListening
-              ? 'Detener dictado'
+              ? t('chatIa:stt.stopDictation')
               : sttEngine === 'whisper' && whisperLoading
-                ? `Cargando Whisper ${whisperProgress}%...`
-                : 'Dictar por voz'
+                ? t('chatIa:stt.loadingWhisper', { progress: whisperProgress })
+                : t('chatIa:stt.voiceDictation')
           }
           className={`px-2.5 py-1 rounded-lg transition shadow-2xs flex items-center gap-1.5 font-medium ${
             isListening
@@ -70,7 +72,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
           }`}
         >
           <span>{isListening ? '⏹️' : '🎙️'}</span>
-          <span>{isListening ? 'Detener' : 'Dictar'}</span>
+          <span>{isListening ? t('chatIa:stt.stop') : t('chatIa:stt.dictate')}</span>
         </button>
 
         {webSpeechAvailable ? (
@@ -81,12 +83,12 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
             className="underline text-gray-400 hover:text-indigo-600 transition disabled:opacity-50"
           >
             {sttEngine === 'webspeech'
-              ? 'Web Speech API (activo) — cambiar a Whisper Local'
-              : 'Whisper Local (activo) — cambiar a Web Speech API'}
+              ? t('chatIa:stt.webSpeechActive')
+              : t('chatIa:stt.whisperActive')}
           </button>
         ) : (
           <span className="text-amber-600 font-medium">
-            Web Speech API no disponible — usando Whisper Local
+            {t('chatIa:stt.webSpeechUnavailable')}
           </span>
         )}
 
@@ -99,7 +101,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
           >
             {WHISPER_MODELS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} ({m.size}) — {m.recommended === 'mobile' ? '📱 Móvil' : '💻 PC'}
+                {m.name} ({m.size}) — {m.recommended === 'mobile' ? t('chatIa:stt.mobile') : t('chatIa:stt.pc')}
               </option>
             ))}
           </select>
@@ -111,15 +113,15 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
             onClick={handleLoadWhisper}
             className="underline text-indigo-500 hover:text-indigo-700 transition"
           >
-            Cargar {selectedWhisperModel?.name} ({selectedWhisperModel?.size})
+            {t('chatIa:stt.loadModel', { name: selectedWhisperModel?.name, size: selectedWhisperModel?.size })}
           </button>
         )}
         {sttEngine === 'whisper' && whisperLoading && (
-          <span className="text-violet-600">{whisperProgress}% cargando...</span>
+          <span className="text-violet-600">{t('chatIa:stt.loadingProgress', { progress: whisperProgress })}</span>
         )}
         {sttEngine === 'whisper' && whisperReady && (
           <span className="text-emerald-600 font-medium">
-            ✓ {selectedWhisperModel?.name} listo
+            {t('chatIa:stt.modelReady', { name: selectedWhisperModel?.name })}
           </span>
         )}
         {whisperError && (
@@ -127,7 +129,7 @@ export const SpeechToText: React.FC<SpeechToTextProps> = ({
         )}
         {isListening && (
           <span className="text-red-500 font-medium animate-pulse">
-            ● Escuchando...
+            {t('chatIa:stt.listening')}
           </span>
         )}
       </div>

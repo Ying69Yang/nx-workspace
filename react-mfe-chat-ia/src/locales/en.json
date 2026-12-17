@@ -1,0 +1,46 @@
+{
+  "chatIa": {
+    "title": "Multi-Engine AI Chat",
+    "subtitle": "Cloud models · voice dictation",
+    "you": "You",
+    "generating": "Generating response...",
+    "suggestionsLabel": "💡 Suggestions:",
+    "inputPlaceholder": "Type or dictate your message (sent to the cloud model)...",
+    "sendTooltip": "Send message (Enter)",
+    "pressKey": "Press",
+    "toSend": "to send,",
+    "forNewline": "for a new line",
+    "clearChat": "Clear chat",
+    "cloud": {
+      "selectAria": "Select free cloud AI model",
+      "configureKeysTitle": "Configure API Keys",
+      "keyConfigured": "Key configured",
+      "addApiKey": "Add API Key",
+      "maxPower": "⚡ Max Power",
+      "freeCloudServers": "Free cloud servers ({{badge}})",
+      "byokTitle": "API Keys Configuration (BYOK)",
+      "byokDescriptionPrefix": "Your API keys are stored exclusively in your browser's",
+      "byokDescriptionSuffix": "and never travel through intermediate servers.",
+      "getFreeAt": "Get free at {{site}}",
+      "googlePlaceholder": "Paste your Google AI Studio API Key here...",
+      "openrouterPlaceholder": "Paste your OpenRouter API Key here..."
+    },
+    "stt": {
+      "downloading": "Downloading {{name}}...",
+      "stopDictation": "Stop dictation",
+      "loadingWhisper": "Loading Whisper {{progress}}%...",
+      "voiceDictation": "Voice dictation",
+      "stop": "Stop",
+      "dictate": "Dictate",
+      "webSpeechActive": "Web Speech API (active) — switch to Local Whisper",
+      "whisperActive": "Local Whisper (active) — switch to Web Speech API",
+      "webSpeechUnavailable": "Web Speech API unavailable — using Local Whisper",
+      "mobile": "📱 Mobile",
+      "pc": "💻 PC",
+      "loadModel": "Load {{name}} ({{size}})",
+      "loadingProgress": "{{progress}}% loading...",
+      "modelReady": "✓ {{name}} ready",
+      "listening": "● Listening..."
+    }
+  }
+}

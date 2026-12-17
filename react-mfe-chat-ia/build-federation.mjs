@@ -282,6 +282,10 @@ async function fixFederationArtifacts() {
     if (entry.packageName === "react/jsx-runtime") entry.outFileName = "./" + shimName;
     if (entry.packageName === "react-dom") entry.outFileName = "./" + reactDomShimName;
     if (entry.packageName === "react-dom/client") entry.outFileName = "./" + reactDomClientShimName;
+    if (entry.packageName && entry.outFileName && !importMap.imports[entry.packageName]) {
+      importMap.imports[entry.packageName] = entry.outFileName;
+      changed = true;
+    }
   }
   await writeFile(remoteEntryPath, JSON.stringify(remoteEntry, null, 2), "utf-8");
 

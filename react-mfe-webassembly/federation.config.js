@@ -17,6 +17,7 @@ module.exports = withNativeFederation({
   name: 'react-mfe-webassembly',
   exposes: {
     './web-component': './react-mfe-webassembly/src/web-component.tsx',
+    './server': './react-mfe-webassembly/src/server.tsx',
   },
   shared: {
     react: { singleton: true, strictVersion: true, requiredVersion: '^19.0.0' },

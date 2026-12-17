@@ -1,0 +1,46 @@
+{
+  "chatIa": {
+    "title": "Chat IA Multi-Motor",
+    "subtitle": "Modelos en la nube · dictado por voz",
+    "you": "Tú",
+    "generating": "Generando respuesta...",
+    "suggestionsLabel": "💡 Sugerencias:",
+    "inputPlaceholder": "Escribe o dicta tu mensaje (se enviará al modelo en la nube)...",
+    "sendTooltip": "Enviar mensaje (Enter)",
+    "pressKey": "Presiona",
+    "toSend": "para enviar,",
+    "forNewline": "para salto de línea",
+    "clearChat": "Limpiar chat",
+    "cloud": {
+      "selectAria": "Seleccionar modelo IA gratuito en la nube",
+      "configureKeysTitle": "Configurar API Keys",
+      "keyConfigured": "Key configurada",
+      "addApiKey": "Añadir API Key",
+      "maxPower": "⚡ Máxima Potencia",
+      "freeCloudServers": "Servidores cloud gratuitos ({{badge}})",
+      "byokTitle": "Configuración de API Keys (BYOK)",
+      "byokDescriptionPrefix": "Tus API keys se guardan exclusivamente en el",
+      "byokDescriptionSuffix": "de tu navegador y nunca viajan a servidores intermedios.",
+      "getFreeAt": "Obtener gratis en {{site}}",
+      "googlePlaceholder": "Pega aquí tu API Key de Google AI Studio...",
+      "openrouterPlaceholder": "Pega aquí tu API Key de OpenRouter..."
+    },
+    "stt": {
+      "downloading": "Descargando {{name}}...",
+      "stopDictation": "Detener dictado",
+      "loadingWhisper": "Cargando Whisper {{progress}}%...",
+      "voiceDictation": "Dictar por voz",
+      "stop": "Detener",
+      "dictate": "Dictar",
+      "webSpeechActive": "Web Speech API (activo) — cambiar a Whisper Local",
+      "whisperActive": "Whisper Local (activo) — cambiar a Web Speech API",
+      "webSpeechUnavailable": "Web Speech API no disponible — usando Whisper Local",
+      "mobile": "📱 Móvil",
+      "pc": "💻 PC",
+      "loadModel": "Cargar {{name}} ({{size}})",
+      "loadingProgress": "{{progress}}% cargando...",
+      "modelReady": "✓ {{name}} listo",
+      "listening": "● Escuchando..."
+    }
+  }
+}

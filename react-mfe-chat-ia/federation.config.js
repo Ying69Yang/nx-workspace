@@ -17,6 +17,7 @@ module.exports = withNativeFederation({
   name: 'react-mfe-chat-ia',
   exposes: {
     './web-component': './react-mfe-chat-ia/src/web-component.tsx',
+    './server': './react-mfe-chat-ia/src/server.tsx',
   },
   shared: {
     react: { singleton: true, strictVersion: true, requiredVersion: '^19.0.0' },

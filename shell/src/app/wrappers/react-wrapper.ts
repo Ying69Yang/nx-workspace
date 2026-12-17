@@ -18,7 +18,8 @@ import { I18nService } from '../core/i18n';
   imports: [CommonModule],
   templateUrl: './react-wrapper.html',
   styleUrl: './react-wrapper.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  host: { ngSkipHydration: 'true' }
 })
 export class ReactWrapper implements OnInit {
   private el = inject(ElementRef);

@@ -21,7 +21,9 @@ export function initializeI18nFactory(): () => Promise<void> {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideClientHydration(withEventReplay()),
+    // En modo dev, @angular-architects/native-federation define ngDevMode='true',
+    // lo que provoca `true.hydratedNodes++` en Angular Hydration. Solo activar en prod.
+    ...(!isDevMode() ? [provideClientHydration(withEventReplay())] : []),
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
     provideServiceWorker('ngsw-worker.js', {

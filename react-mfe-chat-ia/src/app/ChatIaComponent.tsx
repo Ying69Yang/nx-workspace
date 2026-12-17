@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { SUGGESTIONS } from './chatIa.model';
 import { useChatIa } from './useChatIa';
 import { CloudModels } from './CloudModels';
 import { SpeechToText } from './SpeechToText';
 
 export const ChatIaComponent: React.FC = () => {
+  const { t } = useTranslation(['chatIa', 'common']);
   const {
     messages,
     input,
@@ -27,8 +29,8 @@ export const ChatIaComponent: React.FC = () => {
         <div className="flex items-center gap-2">
           <span className="text-xl">☁️</span>
           <div>
-            <h2 className="text-sm font-bold text-gray-800">Chat IA Multi-Motor</h2>
-            <p className="text-[11px] text-gray-500">Modelos en la nube · dictado por voz</p>
+            <h2 className="text-sm font-bold text-gray-800">{t('chatIa:title')}</h2>
+            <p className="text-[11px] text-gray-500">{t('chatIa:subtitle')}</p>
           </div>
         </div>
 
@@ -56,7 +58,7 @@ export const ChatIaComponent: React.FC = () => {
                   : 'bg-blue-600 text-white'
                   }`}
               >
-                {isUser ? 'Tú' : '☁️'}
+                {isUser ? t('chatIa:you') : '☁️'}
               </div>
 
               {/* Burbuja */}
@@ -95,7 +97,7 @@ export const ChatIaComponent: React.FC = () => {
               <span className="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-bounce" />
               <span className="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.2s]" />
               <span className="inline-block w-2 h-2 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.4s]" />
-              <span className="ml-1 text-gray-400 font-medium">Generando respuesta...</span>
+              <span className="ml-1 text-gray-400 font-medium">{t('chatIa:generating')}</span>
             </div>
           </div>
         )}
@@ -107,7 +109,7 @@ export const ChatIaComponent: React.FC = () => {
       {messages.length <= 2 && (
         <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 flex items-center gap-2 overflow-x-auto text-xs no-scrollbar">
           <span className="text-gray-400 font-medium whitespace-nowrap">
-            💡 Sugerencias:
+            {t('chatIa:suggestionsLabel')}
           </span>
           {SUGGESTIONS.map((s, idx) => (
             <button
@@ -128,7 +130,7 @@ export const ChatIaComponent: React.FC = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Escribe o dicta tu mensaje (se enviará al modelo en la nube)..."
+            placeholder={t('chatIa:inputPlaceholder')}
             rows={1}
             className="flex-1 bg-transparent border-0 focus:outline-none resize-none text-sm text-gray-900 max-h-32 px-2 py-1 placeholder-gray-400"
           />
@@ -138,7 +140,7 @@ export const ChatIaComponent: React.FC = () => {
             onClick={() => void handleSendMessage()}
             disabled={!input.trim() || isTyping}
             className="p-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white rounded-lg transition shadow-sm shrink-0 flex items-center justify-center"
-            title="Enviar mensaje (Enter)"
+            title={t('chatIa:sendTooltip')}
           >
             <svg className="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
@@ -149,22 +151,22 @@ export const ChatIaComponent: React.FC = () => {
         {/* Footer: atajos + limpiar */}
         <div className="mt-2 flex items-center justify-between text-[11px] text-gray-400 px-1">
           <span>
-            Presiona{' '}
+            {t('chatIa:pressKey')}{' '}
             <kbd className="bg-gray-100 border border-gray-300 rounded px-1 py-0.5 font-mono text-[10px]">
               Enter ↵
             </kbd>{' '}
-            para enviar,{' '}
+            {t('chatIa:toSend')}{' '}
             <kbd className="bg-gray-100 border border-gray-300 rounded px-1 py-0.5 font-mono text-[10px]">
               Shift+Enter
             </kbd>{' '}
-            para salto de línea
+            {t('chatIa:forNewline')}
           </span>
           {messages.length > 1 && (
             <button
               onClick={handleClearChat}
               className="hover:text-red-500 transition"
             >
-              Limpiar chat
+              {t('chatIa:clearChat')}
             </button>
           )}
         </div>

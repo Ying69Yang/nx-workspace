@@ -1,0 +1,13 @@
+{
+  "webassembly": {
+    "loading": "Loading WebAssembly Module...",
+    "errorTitle": "Failed to load Wasm",
+    "fps": "FPS",
+    "wasmSimd": "Wasm SIMD",
+    "jsScalar": "JS scalar",
+    "faster": "🚀 Wasm SIMD {{factor}}x faster",
+    "slower": "🐌 Wasm {{factor}}x slower",
+    "runBenchmark": "Run Benchmark ({{passes}} blur passes)",
+    "description": "🔬 3×3 box blur applied {{passes}} times on a 400×400 image (160,000 pixels). The benchmark runs 2 passes: one applying the blur with JavaScript and another with WebAssembly (Wasm). Wasm uses SIMD (v128) to process 4 RGBA components simultaneously, whereas JS processes component by component (scalar). Only pure computation is timed, excluding canvas rendering."
+  }
+}
