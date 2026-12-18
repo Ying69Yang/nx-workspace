@@ -94,7 +94,7 @@ export const CloudModels: React.FC<CloudModelsProps> = ({
         <span>•</span>
         <span>{t('chatIa:cloud.freeCloudServers', { badge: currentCloudModelObj.badge })}</span>
         <span>•</span>
-        <span className="text-gray-400">{currentCloudModelObj.description}</span>
+        <span className="text-gray-400">{t(currentCloudModelObj.descriptionKey)}</span>
       </div>
 
       {/* Panel API Keys */}

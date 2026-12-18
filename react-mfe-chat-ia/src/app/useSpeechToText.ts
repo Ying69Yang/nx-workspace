@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type {
   AutomaticSpeechRecognitionPipeline,
   ProgressInfo,
@@ -18,6 +19,7 @@ interface UseSpeechToTextOptions {
 }
 
 export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
+  const { t, i18n } = useTranslation(['chatIa']);
   const webSpeechAvailable = hasWebSpeechAPI();
 
   // Si el navegador no expone Web Speech API, usar Whisper por defecto (carga bajo demanda)
@@ -65,11 +67,11 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
   const handleLoadWhisper = async () => {
     setWhisperLoading(true);
     setWhisperProgress(0);
-    setWhisperStatusText('Iniciando descarga de Whisper...');
+    setWhisperStatusText(t('chatIa:stt.startingDownload'));
     setWhisperError(null);
     const selectedWhisper = WHISPER_MODELS.find((m) => m.id === whisperModel);
     if (!selectedWhisper) {
-      setWhisperError('Modelo Whisper no encontrado.');
+      setWhisperError(t('chatIa:stt.modelNotFound'));
       setWhisperLoading(false);
       return;
     }
@@ -86,8 +88,8 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
               setWhisperProgress(Math.round(p.progress));
               setWhisperStatusText(
                 'file' in p && p.file
-                  ? `Descargando ${p.file}...`
-                  : `Cargando ${selectedWhisper.name}...`
+                  ? t('chatIa:stt.downloadingFile', { file: p.file })
+                  : t('chatIa:stt.loadingModel', { name: selectedWhisper.name })
               );
             }
           },
@@ -96,13 +98,13 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
       whisperPipelineRef.current = pipe;
       setWhisperReady(true);
       setWhisperLoading(false);
-      setWhisperStatusText(`${selectedWhisper.name} listo`);
+      setWhisperStatusText(t('chatIa:stt.modelReady', { name: selectedWhisper.name }));
     } catch (err) {
       console.error('Error cargando Whisper:', err);
       const message =
         err instanceof Error
           ? err.message
-          : 'Error al descargar Whisper. Comprueba la conexión.';
+          : t('chatIa:stt.downloadError');
       setWhisperError(message);
       setWhisperLoading(false);
     }
@@ -127,12 +129,12 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
     if (sttEngine === 'webspeech') {
       const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
       if (!SpeechRecognitionCtor) {
-        setWhisperError('Web Speech API no está disponible en este navegador.');
+        setWhisperError(t('chatIa:stt.webSpeechNotSupported'));
         setIsListening(false);
         return;
       }
       const recognition = new SpeechRecognitionCtor();
-      recognition.lang = 'es-ES';
+      recognition.lang = i18n.language.startsWith('es') ? 'es-ES' : 'en-US';
       recognition.continuous = true;
       recognition.interimResults = true;
 
@@ -173,10 +175,10 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
           try {
             const pipelineFn = whisperPipelineRef.current;
             if (!pipelineFn) {
-              throw new Error('Pipeline de Whisper no está inicializado.');
+              throw new Error(t('chatIa:stt.pipelineNotInitialized'));
             }
             const result = await pipelineFn(audioUrl, {
-              language: 'spanish',
+              language: i18n.language.startsWith('es') ? 'spanish' : 'english',
               task: 'transcribe',
             });
             const text = Array.isArray(result)
@@ -187,7 +189,7 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
             }
           } catch (err) {
             console.error('Error en transcripción Whisper:', err);
-            setWhisperError('Error al transcribir el audio con Whisper.');
+            setWhisperError(t('chatIa:stt.transcribeError'));
           } finally {
             URL.revokeObjectURL(audioUrl);
             stream.getTracks().forEach((t) => t.stop());
@@ -199,9 +201,7 @@ export const useSpeechToText = ({ onTranscript }: UseSpeechToTextOptions) => {
         setIsListening(true);
       } catch (err) {
         console.error('Error accediendo al micrófono:', err);
-        setWhisperError(
-          'No se pudo acceder al micrófono. Comprueba los permisos del navegador.'
-        );
+        setWhisperError(t('chatIa:stt.micAccessError'));
       }
     }
   };

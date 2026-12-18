@@ -1,20 +1,42 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 import { createWelcomeMessage, type Message } from './chatIa.model';
 import { CLOUD_MODELS, type CloudModelOption } from './cloudModels.model';
 import { GEMINI_4_HYDROGEN_MODEL_ID, streamGeminiHydrogen } from './gemini.service';
 import { NEMOTRON_3_ULTRA_MODEL_ID, streamNemotronUltra } from './openrouter.service';
 
 export const useChatIa = () => {
+  const { t, i18n } = useTranslation(['chatIa']);
   const [selectedModel, setSelectedModel] = useState<CloudModelOption>(CLOUD_MODELS[0]);
   const [cloudApiKey, setCloudApiKey] = useState<string>('');
+  const [isReset, setIsReset] = useState<boolean>(false);
 
   const [messages, setMessages] = useState<Message[]>(() => [
-    createWelcomeMessage(CLOUD_MODELS[0].name),
+    createWelcomeMessage(
+      CLOUD_MODELS[0].name,
+      t('chatIa:welcomeMessage'),
+      t('chatIa:now')
+    ),
   ]);
   const [input, setInput] = useState<string>('');
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id === 'welcome') {
+        return [
+          createWelcomeMessage(
+            prev[0].modelName,
+            t(isReset ? 'chatIa:resetMessage' : 'chatIa:welcomeMessage'),
+            t('chatIa:now')
+          ),
+        ];
+      }
+      return prev;
+    });
+  }, [i18n.language, isReset, t]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -89,7 +111,10 @@ export const useChatIa = () => {
         setMessages((prev) => [
           ...prev,
           createAssistantMessage(
-            `🔑 Configura tu API Key gratuita de ${activeProvider.providerLabel} en **Añadir API Key** para usar **${modelName}**.`
+            t('chatIa:missingApiKey', {
+              provider: activeProvider.providerLabel,
+              model: modelName,
+            })
           ),
         ]);
         setIsTyping(false);
@@ -121,10 +146,14 @@ export const useChatIa = () => {
         }
       } catch (error) {
         const errorMsg =
-          error instanceof Error ? error.message : `Error desconocido al conectar con ${modelName}.`;
+          error instanceof Error
+            ? error.message
+            : t('chatIa:unknownError', { model: modelName });
         setMessages((prev) => [
           ...prev,
-          createAssistantMessage(`⚠️ **Error en ${modelName}:** ${errorMsg}`),
+          createAssistantMessage(
+            t('chatIa:modelError', { model: modelName, error: errorMsg })
+          ),
         ]);
       } finally {
         setIsTyping(false);
@@ -134,10 +163,9 @@ export const useChatIa = () => {
 
     // Mock temporal para otros modelos (p. ej. OpenRouter)
     setTimeout(() => {
-      const botResponse = `☁️ **[Respuesta simulada]**\nConsulta recibida para **${modelName}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada ${cloudApiKey
-          ? 'usando tu API Key guardada'
-          : '(recuerda configurar tu API Key gratuita en los ajustes)'
-        }.`;
+      const botResponse = cloudApiKey
+        ? t('chatIa:mockResponseWithKey', { model: modelName })
+        : t('chatIa:mockResponseWithoutKey', { model: modelName });
 
       setMessages((prev) => [...prev, createAssistantMessage(botResponse)]);
       setIsTyping(false);
@@ -152,7 +180,14 @@ export const useChatIa = () => {
   };
 
   const handleClearChat = () => {
-    setMessages([createWelcomeMessage(selectedModel?.name || 'Cloud AI', true)]);
+    setIsReset(true);
+    setMessages([
+      createWelcomeMessage(
+        selectedModel?.name || 'Cloud AI',
+        t('chatIa:resetMessage'),
+        t('chatIa:now')
+      ),
+    ]);
   };
 
   return {

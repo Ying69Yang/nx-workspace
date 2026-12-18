@@ -3,7 +3,7 @@ export type CloudProviderId = 'google' | 'openrouter';
 export interface CloudModelOption {
   id: string;
   name: string;
-  description: string;
+  descriptionKey: string;
   provider: CloudProviderId;
   badge?: string;
 }
@@ -19,14 +19,14 @@ export const CLOUD_MODELS: CloudModelOption[] = [
   {
     id: 'gemini-4-hydrogen',
     name: 'Gemini 4 Hydrogen',
-    description: 'Modelo multimodal avanzado de Google con tier gratuito en Google AI Studio.',
+    descriptionKey: 'chatIa:cloud.models.gemini4HydrogenDesc',
     provider: 'google',
     badge: 'Google AI Studio',
   },
   {
     id: 'nemotron-3-ultra',
     name: 'Nemotron 3 Ultra',
-    description: 'Modelo de alto rendimiento y razonamiento disponible gratis vía OpenRouter.',
+    descriptionKey: 'chatIa:cloud.models.nemotron3UltraDesc',
     provider: 'openrouter',
     badge: 'OpenRouter',
   },

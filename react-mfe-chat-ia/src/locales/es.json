@@ -1,10 +1,25 @@
 {
   "chatIa": {
     "title": "Chat IA Multi-Motor",
+    "headerDescription": "Chat con APIs en la nube y dictado por voz (Web Speech API o Whisper local en el navegador).",
     "subtitle": "Modelos en la nube · dictado por voz",
     "you": "Tú",
+    "now": "Ahora",
     "generating": "Generando respuesta...",
     "suggestionsLabel": "💡 Sugerencias:",
+    "suggestions": [
+      "¿Cuál es la diferencia entre ejecutar una IA en el navegador y en la nube?",
+      "Explícame cómo funciona WebGPU y WebAssembly",
+      "Dame una idea de arquitectura para microfrontends con Native Federation",
+      "¿Qué diferencias hay entre Gemini 4 Hydrogen y Nemotron 3 Ultra?"
+    ],
+    "welcomeMessage": "¡Hola! Soy tu asistente de IA en la nube. Selecciona un modelo, configura tu API Key gratuita y empieza a chatear. También puedes dictarme tus mensajes con el botón 🎙️.",
+    "resetMessage": "Conversación reiniciada. ¿En qué te puedo ayudar?",
+    "missingApiKey": "🔑 Configura tu API Key gratuita de {{provider}} en **Añadir API Key** para usar **{{model}}**.",
+    "unknownError": "Error desconocido al conectar con {{model}}.",
+    "modelError": "⚠️ **Error en {{model}}:** {{error}}",
+    "mockResponseWithKey": "☁️ **[Respuesta simulada]**\nConsulta recibida para **{{model}}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada usando tu API Key guardada.",
+    "mockResponseWithoutKey": "☁️ **[Respuesta simulada]**\nConsulta recibida para **{{model}}**.\n\nPronto integraremos la llamada con streaming a la API seleccionada (recuerda configurar tu API Key gratuita en los ajustes).",
     "inputPlaceholder": "Escribe o dicta tu mensaje (se enviará al modelo en la nube)...",
     "sendTooltip": "Enviar mensaje (Enter)",
     "pressKey": "Presiona",
@@ -23,10 +38,23 @@
       "byokDescriptionSuffix": "de tu navegador y nunca viajan a servidores intermedios.",
       "getFreeAt": "Obtener gratis en {{site}}",
       "googlePlaceholder": "Pega aquí tu API Key de Google AI Studio...",
-      "openrouterPlaceholder": "Pega aquí tu API Key de OpenRouter..."
+      "openrouterPlaceholder": "Pega aquí tu API Key de OpenRouter...",
+      "models": {
+        "gemini4HydrogenDesc": "Modelo multimodal avanzado de Google con tier gratuito en Google AI Studio.",
+        "nemotron3UltraDesc": "Modelo de alto rendimiento y razonamiento disponible gratis vía OpenRouter."
+      }
     },
     "stt": {
       "downloading": "Descargando {{name}}...",
+      "downloadingFile": "Descargando {{file}}...",
+      "loadingModel": "Cargando {{name}}...",
+      "startingDownload": "Iniciando descarga de Whisper...",
+      "modelNotFound": "Modelo Whisper no encontrado.",
+      "downloadError": "Error al descargar Whisper. Comprueba la conexión.",
+      "webSpeechNotSupported": "Web Speech API no está disponible en este navegador.",
+      "pipelineNotInitialized": "Pipeline de Whisper no está inicializado.",
+      "transcribeError": "Error al transcribir el audio con Whisper.",
+      "micAccessError": "No se pudo acceder al micrófono. Comprueba los permisos del navegador.",
       "stopDictation": "Detener dictado",
       "loadingWhisper": "Cargando Whisper {{progress}}%...",
       "voiceDictation": "Dictar por voz",

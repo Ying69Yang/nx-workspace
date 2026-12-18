@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { SUGGESTIONS } from './chatIa.model';
 import { useChatIa } from './useChatIa';
 import { CloudModels } from './CloudModels';
 import { SpeechToText } from './SpeechToText';
 
 export const ChatIaComponent: React.FC = () => {
   const { t } = useTranslation(['chatIa', 'common']);
+  const suggestions = t('chatIa:suggestions', { returnObjects: true }) as string[];
   const {
     messages,
     input,
@@ -111,7 +111,7 @@ export const ChatIaComponent: React.FC = () => {
           <span className="text-gray-400 font-medium whitespace-nowrap">
             {t('chatIa:suggestionsLabel')}
           </span>
-          {SUGGESTIONS.map((s, idx) => (
+          {Array.isArray(suggestions) && suggestions.map((s, idx) => (
             <button
               key={idx}
               onClick={() => void handleSendMessage(s)}
